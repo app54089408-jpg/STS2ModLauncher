@@ -1,0 +1,12 @@
+{
+  "id": "STS2ModLauncherCompanion",
+  "name": "STS2 Mod 启动器伴随组件",
+  "author": "晨柒cm",
+  "description": "在 Steam 启动游戏前管理 Mod 分组、加载顺序和分享预设。在游戏的模组设置页也可以打开管理器。支持为下次启动选择游戏显示器。",
+  "version": "0.1.5",
+  "min_game_version": "0.114.0",
+  "has_dll": true,
+  "has_pck": false,
+  "affects_gameplay": false,
+  "dependencies": []
+}

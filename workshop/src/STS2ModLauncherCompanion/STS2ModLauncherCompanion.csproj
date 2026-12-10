@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>STS2ModLauncherCompanion</AssemblyName>
+    <RootNamespace>Sts2ModLauncherCompanion</RootNamespace>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+  <Target Name="CheckGameReferences" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="'$(GameDataDir)' == '' or !Exists('$(GameDataDir)\sts2.dll')"
+           Text="Set GameDataDir to the data_sts2_windows_x86_64 folder of your Slay the Spire 2 installation." />
+  </Target>
+
+  <!--
+    Game DLLs are referenced ONLY so that the compiler can resolve Godot UI
+    primitives, HarmonyLib and the single ModInitializerAttribute.
+    All game-specific APIs (SaveManager / NModdingScreen / ModSettings ...) are
+    accessed through reflection at runtime, see GameReflection.cs.
+    Private=false prevents these DLLs from being copied into the output.
+  -->
+  <ItemGroup>
+    <Reference Include="GodotSharp">
+      <HintPath>$(GameDataDir)\GodotSharp.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="0Harmony">
+      <HintPath>$(GameDataDir)\0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="sts2">
+      <HintPath>$(GameDataDir)\sts2.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+</Project>
