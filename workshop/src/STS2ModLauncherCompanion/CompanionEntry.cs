@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Reflection;
+using System.Threading.Tasks;
 using Godot;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Modding;
@@ -13,7 +14,7 @@ namespace Sts2ModLauncherCompanion;
 /// The game loader only needs the ModInitializerAttribute; everything else
 /// (SaveManager, NModdingScreen, ModSettings ...) is resolved by reflection.
 ///
-/// Tested against: Slay the Spire 2 v0.114.0 (sts2.dll in data_sts2_windows_x86_64).
+/// Built against: Slay the Spire 2 v0.115.0 (sts2.dll in data_sts2_windows_x86_64).
 /// Reference: grassdog0/MTS2 ModTheSpire2Entry.HotManage.cs
 /// </summary>
 [ModInitializer(nameof(Initialize))]
@@ -27,7 +28,7 @@ public static class CompanionEntry
     {
         try
         {
-            CompanionLog.Write("STS2ModLauncherCompanion 0.1.5 initializing (game v0.114.0)");
+            CompanionLog.Write("STS2ModLauncherCompanion 0.1.6 initializing (build target v0.115.0; revision 5, language selection)");
 
             var harmony = new Harmony(HarmonyId);
             PatchModdingScreen(harmony);
@@ -115,9 +116,15 @@ public static class CompanionEntry
             {
                 if (!GodotObject.IsInstanceValid(menu) || !menu.IsInsideTree())
                     return;
-                PreferredDisplay.ApplyOnce();
-                FirstRunGuide.TryShow(menu);
+                _ = ShowMainMenuTools(menu);
             }).CallDeferred();
+    }
+
+    private static async Task ShowMainMenuTools(Node menu)
+    {
+        await PreferredDisplay.ApplyOnce();
+        if (GodotObject.IsInstanceValid(menu) && menu.IsInsideTree())
+            FirstRunGuide.TryShow(menu);
     }
 
     private static void OnModdingScreenReady(object __instance)

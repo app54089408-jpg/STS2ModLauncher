@@ -74,6 +74,46 @@ internal static class GameReflection
             .FirstOrDefault(m => m.Name == name && (paramCount < 0 || m.GetParameters().Length == paramCount));
     }
 
+    private static object? ReadSettingsSave()
+    {
+        Type? type = FindType("MegaCrit.Sts2.Core.Saves.SaveManager");
+        object? instance = type?.GetProperty("Instance", AnyStatic)?.GetValue(null)
+                        ?? type?.GetField("Instance", AnyStatic)?.GetValue(null);
+        return GetMember(instance, "SettingsSave");
+    }
+
+    public static string? ReadLanguage()
+    {
+        try
+        {
+            object? settings = ReadSettingsSave();
+            return (GetMember(settings, "Language") ?? GetMember(settings, "LanguageCode"))?.ToString();
+        }
+        catch { return null; }
+    }
+
+    // Live settings distinguish a user request from the temporary window state
+    // during a mode/DPI transition. An unknown member leaves its value unknown.
+    public static (bool? Fullscreen, int? Display) ReadVideoSettings()
+    {
+        try
+        {
+            object? settings = ReadSettingsSave();
+            object? fullscreen = GetMember(settings, "Fullscreen")
+                ?? GetMember(settings, "FullScreen")
+                ?? GetMember(settings, "IsFullscreen")
+                ?? GetMember(settings, "IsFullScreen");
+            object? display = GetMember(settings, "TargetDisplay")
+                ?? GetMember(settings, "TargetDisplayIndex");
+            return (fullscreen is bool enabled ? enabled : null,
+                display is int index ? index : null);
+        }
+        catch
+        {
+            return (null, null);
+        }
+    }
+
     /// <summary>
     /// READ-ONLY access to:
     ///     SaveManager.Instance.SettingsSave.ModSettings.ModList
@@ -90,17 +130,7 @@ internal static class GameReflection
     {
         try
         {
-            Type? saveManagerType = FindType("MegaCrit.Sts2.Core.Saves.SaveManager");
-            if (saveManagerType is null)
-            {
-                CompanionLog.Write("SaveManager type not found via reflection");
-                return null;
-            }
-
-            object? instance = saveManagerType.GetProperty("Instance", AnyStatic)?.GetValue(null)
-                            ?? saveManagerType.GetField("Instance", AnyStatic)?.GetValue(null);
-
-            object? settingsSave = GetMember(instance, "SettingsSave");
+            object? settingsSave = ReadSettingsSave();
             object? modSettings = GetMember(settingsSave, "ModSettings");
             object? modList = GetMember(modSettings, "ModList");
             return modList as IList;

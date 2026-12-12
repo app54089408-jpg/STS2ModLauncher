@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+/build/
+/dist/
+bin/
+obj/
+*.spec
+launcher_config.json
+backups/
+*.save
+*.save.backup
+*.log
+preview_cache/
+.steam-launch-request.json
