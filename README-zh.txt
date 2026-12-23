@@ -1,8 +1,10 @@
-STS2 Mod Launcher 使用说明（启动器 v1.4 / 伴随组件 v0.1.6）
+STS2 Mod Launcher 使用说明（启动器 v1.4.1 / 伴随组件 v0.1.6）
 ================================
 
 English quick start
 -------------------
+Grouping: in All mods or any group, click a mod name (Ctrl or Shift for multiple rows), then Add to group. Choose a destination and click Add, or choose “Create and add…” for a new group. The On checkbox controls launch, not grouping. Adding mods keeps their existing groups.
+
 Windows x64: extract the package and open STS2ModLauncher.exe (Python/Tcl/Tk included). With the Workshop companion enabled, click Copy Steam launch option in the first-run guide and fully quit the game. In Steam Library → Properties → General, save your old launch options and paste the copied command. Play opens the manager; choose mods, then Play with mods. Clear the copied option to restore normal Steam startup. Language: Auto / 简体中文 / English at the top of the manager or in Settings → Modding. Auto follows game, then Steam/Windows language; no network or account login required. Mod authors' text remains unchanged. Standalone script package requires 64-bit Python 3.10–3.13 with tkinter.
 
 一、这是干什么的
@@ -38,6 +40,9 @@ Windows 一键包包含 EXE、伴随 DLL、manifest、Python 源码、run.bat �
    - 影响联机（需同步）：会改变对局或联机体验，联机时需玩家同步启用。分组是辅助分类，不代表联机兼容性验证。
    - 本地工具与内容：单机工具、辅助库、内容扩展等。
    点击左侧分组名可筛选列表，并可“全选本组 / 取消本组”。
+   加入分组：在“全部 Mod”或任意组中点击 Mod 名称选中行（Ctrl 多选、Shift 连选），点“加入分组”，在弹窗中选择目标组后点“加入”，也可双击目标组。不要先切换左侧分组。“启用”复选框用于控制启动，与选中行不同。
+   点“新建并加入…”可直接创建分组并加入所选 Mod。“将新增”只统计尚未在目标组中的 Mod。添加不会移出原组，也不会改变启用状态和加载顺序。
+   需要移动时，先加入目标组，再从原组中选中相应行点“移出分组”；该操作只移除当前组的归属，不删除 Mod。
 2. 预设：顶部“预设”下拉框可切换预设，支持“应用预设 / 保存当前为预设 / 新建预设 / 删除预设”。
    内置预设包括：纯原版、顾问（纯净）、本地工具全开、皮肤外观全开、影响联机全套、当前已启用。
 3. 加载顺序：选中列表行，在列表下方「加载顺序」使用上移、下移、置顶、置底、依赖排序或恢复游戏顺序；顺序会保存在配置里，写回 settings.save 时按此顺序排列。
@@ -61,6 +66,7 @@ Windows 一键包包含 EXE、伴随 DLL、manifest、Python 源码、run.bat �
 
 
 六、升级与验证
+- v1.4.1 修复跨组添加，沿用 v0.1.6 伴随组件及原配置格式。使用本地测试数据验证了中英文界面、跨组多选、直接新建、取消、去重和保存后重读。未改动游戏启动与写档流程。
 - v1.4 / v0.1.6 针对 v0.115.0 构建，通过真实 Steam 启动、双屏精确全屏、普通窗口切换、Modding 按钮与 LoadOrderManager 共存测试；43 项 Python（含实际 Windows 弹窗测试）和 33 项 C# 检查通过。
 - 从旧版升级：完全退出游戏和启动器，再替换发行包中的六个程序文件。保留原 launcher_config.json、backups 和预览缓存；无需重新导入原有预设，现有 Steam 启动选项在 EXE 路径不变时也无需重设。
 - 如果移动到另一个文件夹，删除或修改 Steam 的旧启动选项，防止路径失效。

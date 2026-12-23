@@ -40,7 +40,7 @@ except ImportError:
     Image = ImageOps = ImageTk = ImageDraw = ImageFont = None
 
 APP_NAME = "STS2 Mod Launcher"
-LAUNCHER_VERSION = "1.4"
+LAUNCHER_VERSION = "1.4.1"
 STEAM_APP_ID = "2868840"
 WORKSHOP_APP_ID = "2868840"
 
@@ -159,6 +159,19 @@ def builtin_label(name):
         "影响联机全套": "All multiplayer", "当前已启用": "Currently enabled",
     }
     return ui(name, english.get(name, name))
+
+
+def distinct_labels(names):
+    """A custom group or preset can have the same title as a translated one."""
+    labels = []
+    for name in names:
+        label = original = builtin_label(name)
+        number = 2
+        while label in labels:
+            label = f"{original} [{number}]"
+            number += 1
+        labels.append(label)
+    return labels
 
 
 def localized_status(message):
@@ -2685,30 +2698,21 @@ class LauncherApp:
         names=["全部 Mod",*self.config["groups"]]
         self._group_names=names
         mods=getattr(self,"mods",[])
-        for index,name in enumerate(names):
+        for index,(name,label) in enumerate(zip(names,distinct_labels(names))):
             count=len(mods) if index==0 else sum(m["id"] in self.config["groups"][name] for m in mods)
-            label=builtin_label(name)
             self.group_list.insert("end",("  "+label+"  "+str(count)) if mods else label)
         self.group_list.selection_clear(0,"end")
         if self.current_group not in self.config["groups"]:self.current_group=None
-        self.group_list.selection_set(names.index(self.current_group) if self.current_group else 0)
+        index = names.index(self.current_group, 1) if self.current_group else 0
+        self.group_list.selection_set(index)
+        self.group_list.see(index)
 
     def _refresh_presets(self):
         current=self._get_preset_key()
         names=list(self.config["presets"])
         self._preset_keys=names
         # The saved key, not a translated title, identifies each preset.
-        # Disambiguate a custom name that happens to equal a translated one.
-        labels=[]
-        for name in names:
-            label=builtin_label(name)
-            original=label
-            number=2
-            while label in labels:
-                label=f"{original} [{number}]"
-                number+=1
-            labels.append(label)
-        self.preset_combo["values"]=labels
+        self.preset_combo["values"]=distinct_labels(names)
         if names:
             self._select_preset_key(current if current in names else ("当前已启用" if "当前已启用" in names else names[0]))
         else:
@@ -3181,21 +3185,124 @@ class LauncherApp:
         self._save_cfg()
         self._refresh_tree()
 
+    def _choose_target_group(self, ids: list[str]) -> str | None:
+        """Pick a destination without changing the group filtering the mod list."""
+        groups = self.config["groups"]
+        names = list(groups)
+        # Use the same display labels as the sidebar, but never offer its All filter.
+        labels = distinct_labels(["全部 Mod", *names])[1:]
+        selected = set(ids)
+        counts = [len(selected.difference(groups[name])) for name in names]
+        dialog = new_dialog(self.root, ui("加入分组", "Add to group"))
+        body = ttk.Frame(dialog, padding=16)
+        body.pack(fill="both", expand=True)
+        prompt = ui(f"已选中 {len(ids)} 个 Mod，请选择目标分组。",
+                    f"Choose a group for the selected mods ({len(ids)}).")
+        if not names:
+            prompt = ui("还没有分组，点击「新建并加入…」即可创建。", "No groups yet. Choose Create and add… to start.")
+        ttk.Label(body, text=prompt).pack(anchor="w")
+        area = ttk.Frame(body)
+        area.pack(fill="both", expand=True, pady=(10, 12))
+        table = ttk.Treeview(area, show="headings", columns=("group", "count"),
+                             selectmode="browse", height=min(8, max(1, len(names))))
+        table.heading("group", text=ui("目标分组", "Group"), anchor="w")
+        table.heading("count", text=ui("将新增", "To add"))
+        table.column("group", width=round(260 * self.ui_scale), minwidth=120)
+        table.column("count", width=round(125 * self.ui_scale), anchor="center", stretch=False)
+        scroll = ttk.Scrollbar(area, orient="vertical", command=table.yview)
+        table.configure(yscrollcommand=scroll.set)
+        if len(names) > 8:
+            scroll.pack(side="right", fill="y")
+        table.pack(side="left", fill="both", expand=True)
+        for index, (label, count) in enumerate(zip(labels, counts)):
+            table.insert("", "end", iid=str(index),
+                         values=(label, count or ui("已全部加入", "Already added")))
+
+        result = None
+
+        def pick_index():
+            rows = table.selection()
+            return int(rows[0]) if rows else None
+
+        def accept(_event=None):
+            nonlocal result
+            index = pick_index()
+            if index is not None and counts[index]:
+                result = names[index]
+                dialog.destroy()
+
+        def create():
+            nonlocal result
+            name = simpledialog.askstring(ui("新建并加入", "Create and add"),
+                                          ui("新分组名称：", "New group name:"), parent=dialog)
+            if not name or not name.strip():
+                return
+            name = name.strip()
+            if name in groups or name in ("全部 Mod", "All mods"):
+                messagebox.showinfo(APP_NAME, ui("名称已被使用，请换一个分组名。",
+                                                "This name is already in use. Choose another."), parent=dialog)
+                return
+            result = name
+            dialog.destroy()
+
+        controls = ttk.Frame(body)
+        controls.pack(fill="x")
+        new = ttk.Button(controls, text=ui("新建并加入…", "Create and add…"), command=create)
+        new.pack(side="left")
+        add = ttk.Button(controls, text=ui("加入", "Add"), style="Primary.TButton", command=accept)
+        add.pack(side="right")
+        ttk.Button(controls, text=ui("取消", "Cancel"), command=dialog.destroy).pack(side="right", padx=8)
+
+        def update_button(_event=None):
+            index = pick_index()
+            add.state(["!disabled"] if index is not None and counts[index] else ["disabled"])
+
+        table.bind("<<TreeviewSelect>>", update_button)
+        table.bind("<Return>", accept)
+        table.bind("<Double-1>", lambda event: accept() if table.identify_row(event.y) else None)
+        first = next((str(i) for i, count in enumerate(counts) if count), None)
+        if first is not None:
+            table.selection_set(first)
+            table.focus(first)
+            table.see(first)
+        update_button()
+        show_dialog(dialog, self.root, modal=True, focus=table if first is not None else new)
+        self.root.wait_window(dialog)
+        return result
+
     def _add_to_group(self) -> None:
-        name = self._current_group_name()
-        if not name:
-            return
+        # Snapshot highlighted rows, not the checkboxes that control game startup.
         ids = self._selected_mod_ids()
         if not ids:
-            messagebox.showinfo(APP_NAME, ui("请先在右侧列表选中一个或多个 Mod", 'Select one or more mods from the list first.'), parent=self.root)
+            messagebox.showinfo(APP_NAME, ui("请先点击 Mod 名称选中一行，按住 Ctrl 可多选。",
+                                            "Select mod rows first. Hold Ctrl to select several."), parent=self.root)
             return
-        group = self.config["groups"].setdefault(name, [])
-        for mod_id in ids:
-            if mod_id not in group:
-                group.append(mod_id)
-        self._save_cfg()
+        name = self._choose_target_group(ids)
+        if not name:
+            return
+        groups = self.config["groups"]
+        previous = groups.get(name)
+        existing = set(previous or [])
+        added = [mid for mid in ids if mid not in existing]
+        if not added:
+            return
+        groups[name] = (previous or []) + added
+        try:
+            self._save_cfg()
+        except OSError as exc:
+            if previous is None:
+                del groups[name]
+            else:
+                groups[name] = previous
+            messagebox.showerror(APP_NAME, ui(f"无法保存分组。\n{exc}", f"Unable to save the group.\n{exc}"), parent=self.root)
+            return
         self._refresh_groups()
         self._refresh_tree()
+        names = ["全部 Mod", *groups]
+        label = distinct_labels(names)[names.index(name, 1)]
+        noun = "mod" if len(added) == 1 else "mods"
+        self.status.configure(text=ui(f"已将 {len(added)} 个 Mod 加入「{label}」",
+                                      f"Added {len(added)} {noun} to {label}."))
 
     def _remove_from_group(self) -> None:
         name = self._current_group_name()

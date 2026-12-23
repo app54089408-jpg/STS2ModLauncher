@@ -1,65 +1,65 @@
-[h1]STS2 Mod Launcher[/h1]
-Manage Slay the Spire 2 mods before starting the game. Target: Steam / Windows x64, v0.115.0. The manager supports Simplified Chinese and English, with an offline Auto language option.
+[h1]STS2 Mod Launcher v1.4.1[/h1]
+Click Play in Steam, choose your mods, then launch Slay the Spire 2. Windows x64, English and Simplified Chinese. The Workshop package includes the runtime. Companion v0.1.6 targets game v0.115.0.
 
-[h2]Features[/h2]
-[list]
-[*]Open the manager before Steam starts the game, or use the in-game Modding button. Choose modded or vanilla launch.
-[*]Manage local and Workshop mods, groups, bulk selection, dependency sorting and load order.
-[*]Save presets, export/import share codes, and select all or some missing Workshop items for Steam subscription/download. Local-only mods must be installed manually.
-[*]Common translated names, custom translations, aliases, notes, manifest descriptions, versions and dependencies. Preview local or cached Workshop covers, enlarge images, gracefully fall back offline.
-[*]Automatic update reminders: acknowledge, remind next time, request Steam updates, or disable alerts. Local launch changelog works offline.
-[*]Dependency warnings and automatic settings backup before launch.
-[*]Select a preferred monitor; window placement and fullscreen correction are provided by the companion.
-[*]Auto / Simplified Chinese / English language selection in the manager and the in-game Modding page. Auto follows the game language first, then Steam or Windows; manual choice is remembered. Mod authors' own names and descriptions are not automatically retranslated.
-[*]Search, status filters, three-column workspace, dark/light/system appearance; dialogs centered on the manager. The Windows launcher includes its runtime; no separate Python installation is needed.
-[/list]
+[h2]Fixed: add mods without switching groups[/h2]
+Switching the sidebar filter used to hide the mods you had just selected. You can now add them to another group, including an empty one, without leaving your list.
+[olist]
+[*]Click [b]mod names[/b] in All mods, any group or the search results. Use Ctrl for individual rows or Shift for a range. The On checkboxes control what loads at launch.
+[*]Click [b]Add to group[/b], select a destination and click Add, or double-click the group. Choose [b]Create and add…[/b] to make a new group.
+[*]The count excludes existing members. Adding keeps the original groups, highlighted rows, enabled states and load order. To move mods, add them first, then use Remove in the original group.
+[/olist]
+[b]Already subscribed?[/b] Close the game and launcher and let Steam update this item. No need to change your launch options.
 
 [h2]First-time setup[/h2]
 [olist]
-[*]Subscribe, wait for download, and start the game with mods enabled. Enable/trust the companion when prompted.
-[*]At the main menu copy the Steam launch option from the first-run guide, acknowledge it, and completely quit the game.
-[*]Go to Steam Library → Properties → General → Launch Options. Back up your original options, then paste the copied command.
-[*]From then on, Play opens the manager first. Click Play with mods (启动 Mod 版) to launch modded, or close the manager to cancel this launch.
+[*]Subscribe, wait for the download, then start with mods and enable the launcher companion. Follow the game's trust or restart prompts.
+[*]In the main menu guide, copy the Steam launch option, confirm and fully quit the game.
+[*]Open Steam Library → Properties → General → Launch Options. Back up your existing arguments before pasting the copied command.
+[*]Play now opens the manager. Choose Play with mods or Play vanilla. Close the manager to cancel.
 [/olist]
-Clear the added launch option to restore default Steam behavior. Copy the correct launch option again if the launcher path changes. Workshop subscription/download needs Steam online.
+You can also open the launcher from the in-game Modding settings. Restore your previous launch options to undo setup. Update or remove the path before moving the installation or unsubscribing.
 
-[h2]What's new in v0.1.6 / launcher v1.4[/h2]
-Added a shared language selector, automatic offline locale detection and English manager controls. A redesigned three-column workspace, mod cover previews, search and status filters, and dark, light or system appearance. Fullscreen placement now validates the physical client area and visible window bounds. Dual-monitor fullscreen switching and launch on the secondary display passed real-machine tests. Update notices, monitor selection, confirmation and input dialogs open centered over the manager. Installed copies migrate configuration to persistent per-user storage; standalone copies remain portable. Regular Workshop updates retain the item and executable path, so existing Steam launch options do not need to be set again.
+[h2]More features[/h2]
+[list]
+[*]Search local and Workshop mods, filter by status, enable groups, adjust load order and sort dependencies. Keep one source per mod to avoid duplicate IDs.
+[*]Save presets and share codes. Select some or all missing Workshop items to subscribe and download through Steam, then rescan. Install local-only mods manually.
+[*]Preview covers, descriptions and dependencies. Set aliases, notes and translated names. Choose automatic language detection, English or Simplified Chinese, and dark, light or system appearance.
+[*]Check dependencies and back up settings.save before launch. Get update alerts, view the offline launch changelog, choose a display and correct fullscreen placement.
+[/list]
+Steam downloads require a connection. For issues, include your game and launcher versions, reproduction steps and any error message.
 
-We recommend keeping only one installation source per mod. The game itself can merge enabled states of duplicated mod IDs when saving on exit; the manager reapplies your selected source before the next launch. If reporting a display problem, include the game version, monitor resolution, Windows display scaling and companion log.
-
-Source and releases: https://github.com/app54089408-jpg/STS2ModLauncher
+[url=https://github.com/app54089408-jpg/STS2ModLauncher]GitHub source and guide[/url]  ·  [url=https://github.com/app54089408-jpg/STS2ModLauncher/releases]Standalone releases[/url]
 
 [hr][/hr]
 
-[h1]STS2 Mod Launcher · Mod 启动管理器[/h1]
-为《杀戮尖塔 2》提供启动前的 Mod 管理窗口。目标游戏版本：v0.115.0，Windows x64。
+[h1]STS2 Mod 启动器 v1.4.1[/h1]
+在 Steam 点「开始游戏」，先选好这次想用的 Mod，再进入《杀戮尖塔 2》。支持 Windows x64、简体中文和 English。工坊版自带运行环境，不用另装 Python。伴随组件 v0.1.6，目标游戏版本 v0.115.0。
 
-[h2]功能一览[/h2]
+[h2]本次修复：选好 Mod，再选目标分组[/h2]
+以前切换左侧分组时，刚选中的 Mod 会从列表里消失。现在不用先切组，就能把 Mod 加入空组或其他已有分组。
+[olist]
+[*]在「全部 Mod」、任意分组或搜索结果中，[b]点击 Mod 名称选中行[/b]。按住 Ctrl 多选，按住 Shift 连选。「启用」勾选框只决定启动时加载哪些 Mod。
+[*]点「加入分组」，在弹窗里选目标组，点「加入」或双击目标组。还没建组？点「新建并加入…」即可。
+[*]「将新增」只统计不在目标组的 Mod。添加后保留原组、选中行、启用状态和加载顺序。如果想移动，加入目标组后再从原组点「移出分组」。
+[/olist]
+[b]已订阅的老用户[/b]：退出游戏和管理器，等 Steam 更新完成。原条目和启动路径不变，不用重新设置启动选项。
+
+[h2]第一次使用[/h2]
+[olist]
+[*]订阅并等待下载完成，以带 Mod 的模式启动游戏并启用「STS2 Mod 启动器伴随组件」。按游戏提示完成信任或重启。
+[*]进入主菜单，在首次引导中点「复制 Steam 启动选项」，确认后完全退出游戏。
+[*]在 Steam 库右键游戏 → 属性 → 通用 → 启动选项。先备份原有参数，再粘贴刚才复制的内容。
+[*]下次点「开始游戏」先打开管理器。选择「启动 Mod 版」或「启动原版」；关闭管理器可取消本次启动。
+[/olist]
+也可从游戏设置的 Modding → 模组设置中打开管理器。要恢复 Steam 原来的启动方式，请移除新增的启动选项并还原此前的参数。移动安装目录或取消订阅前，请先更新或清除旧路径。
+
+[h2]其他功能[/h2]
 [list]
-[*]点击 Steam 的开始游戏，先进入 Mod 管理器；选择好后启动游戏。也支持游戏内打开管理器。
-[*]统一读取本地和工坊 Mod。同 ID 的两种来源可以单独选择，避免重复加载。三类默认分组、自定义分组、全选、加载顺序移动、依赖排序。
-[*]预设保存和分享码导入，列出缺少的 Mod，可选择全部或部分工坊缺项交给 Steam 订阅下载。
-[*]常用中文译名、自定义译名、别名、备注、版本、前置依赖和说明。
-[*]Mod 封面预览与放大。优先读取本地图片，其次 Steam 工坊封面。支持缓存，离线无图时不会阻塞使用。
-[*]启动前检查缺少的前置、自动备份 settings.save，避免运行中写入。
-[*]自动更新提醒：确认本次、下次提醒、立即更新工坊项、关闭自动提醒；本地启动变更记录离线可用。
-[*]显示器选择与全屏窗口校正；屏幕断开时临时回退主屏。
-[*]语言选择：自动 / 简体中文 / English。管理器右上角和游戏内 Modding 页都能切换；自动优先跟随游戏语言，其次 Steam、Windows，手选覆盖自动。原有 Mod 名称译名开关保留，不额外机器翻译作者简介。
-[*]三栏工作区：搜索、状态筛选、Mod 封面详情；深色、浅色与跟随系统随时切换。Windows 一键包内置 Python、Tcl/Tk 和 Pillow，无需额外安装 Python。
+[*]统一管理工坊与本地 Mod，支持搜索、状态筛选、批量启用、加载顺序调整与依赖排序。建议同一 Mod 只保留一个安装来源。
+[*]保存预设、导入或复制分享码。缺少带工坊编号的 Mod 时，可选择部分或全部交给 Steam 订阅下载，再重新扫描并应用。本地 Mod 需手动安装。
+[*]查看封面、作者简介、版本与前置，设置译名、别名和备注。支持深色、浅色、跟随系统及自动识别语言。
+[*]启动前检查前置并备份 settings.save。支持更新提醒、离线启动变更日志、显示器选择和全屏位置校正。
 [/list]
+工坊下载需要联网。反馈问题时，请注明游戏和启动器版本、复现步骤及报错信息。
 
-[h2]订阅后的首次设置[/h2]
-1. 订阅完成后，以带 Mod 的模式启动游戏并信任启用本组件。
-2. 在主菜单首次引导点「复制 Steam 启动选项」，确认并完全退出游戏。
-3. 在 Steam 库中打开游戏属性 → 通用 → 启动选项，备份原参数后粘贴复制的内容。
-4. 下次点开始游戏，先选 Mod，再点「启动 Mod 版」。关闭管理器即可取消本次启动。
-
-游戏内也可从设置下方的 Modding → 模组设置打开管理器。清除该启动选项可恢复默认启动；正常工坊更新不会改变原启用路径；移动 Steam 库或取消订阅本组件之前请更新或清除旧路径。
-
-[h2]v0.1.6 / 启动器 v1.4 更新[/h2]
-新增中英文界面及游戏内语言选择，离线自动识别语言。重新校验 Win32 实际客户区与 DWM 可见边界，实测双屏切换和副屏启动均通过。更新提醒、显示器选择、确认和输入等弹窗统一居中。配置迁移至持久用户目录，独立版仍可便携使用；正常工坊更新无需重新设置 Steam 启动选项。全新三栏工作区、封面详情、搜索与状态筛选，支持深色 / 浅色 / 跟随系统；保留此前全部管理功能。
-
-建议同一 Mod 仅保留一个安装来源。游戏自身可能在退出时合并重复 ID 勾选状态，管理器会在下次启动前重新应用所选来源。反馈异常时请附游戏版本、分辨率、系统缩放比例及伴随组件日志。
-
-源码与发行文件：https://github.com/app54089408-jpg/STS2ModLauncher
+[url=https://github.com/app54089408-jpg/STS2ModLauncher]GitHub 源码与使用说明[/url]  ·  [url=https://github.com/app54089408-jpg/STS2ModLauncher/releases]独立下载[/url]
